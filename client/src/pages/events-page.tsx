@@ -51,17 +51,18 @@ export function EventsPage() {
     }
   }
 
+  // On failure these throw, and EventForm shows the error popup.
   async function handleCreate(input: EventInput) {
-    await createEvent(input);
+    const created = await createEvent(input);
+    window.alert(`Lưu thành công: đã tạo sự kiện "${created.title}"`);
     setMode({ kind: 'list' });
-    setNotice('Đã tạo sự kiện');
     await reload();
   }
 
   async function handleUpdate(id: number, input: EventInput) {
-    await updateEvent(id, input);
+    const updated = await updateEvent(id, input);
+    window.alert(`Lưu thành công: đã cập nhật sự kiện "${updated.title}"`);
     setMode({ kind: 'list' });
-    setNotice('Đã lưu thay đổi');
     await reload();
   }
 

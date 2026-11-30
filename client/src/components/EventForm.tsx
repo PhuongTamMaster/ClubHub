@@ -42,14 +42,13 @@ function toInput(state: FormState): EventInput {
 interface EventFormProps {
   /** Event being edited; omit to create a new one. */
   event?: ClubEvent;
-  /** Saves the event; should throw with a user-facing message on failure. */
+  /** Saves the event; throws with a user-facing message on failure (shown in a popup). */
   onSubmit: (input: EventInput) => Promise<void>;
   onCancel: () => void;
 }
 
 export function EventForm({ event, onSubmit, onCancel }: EventFormProps) {
   const [form, setForm] = useState<FormState>(() => toFormState(event));
-  const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   const set = (field: keyof FormState) => (e: { target: { value: string } }) =>
@@ -58,26 +57,21 @@ export function EventForm({ event, onSubmit, onCancel }: EventFormProps) {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setSaving(true);
-    setError(null);
+    let failure: string | null = null;
     try {
       await onSubmit(toInput(form));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Đã xảy ra lỗi, vui lòng thử lại');
-    } finally {
-      setSaving(false);
+      failure = err instanceof Error ? err.message : 'Đã xảy ra lỗi, vui lòng thử lại';
     }
+    setSaving(false);
+    // Popup after re-enabling the form; the form keeps the entered data so the user can fix it.
+    if (failure) window.alert(`Lưu không thành công: ${failure}`);
   }
 
   return (
     // noValidate: validation messages come from the server so they match US-02 exactly.
     <form className="card event-form" onSubmit={handleSubmit} noValidate>
       <h2>{event ? 'Sửa sự kiện' : 'Tạo sự kiện'}</h2>
-
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
 
       <label>
         Tên sự kiện

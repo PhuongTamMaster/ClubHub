@@ -1,6 +1,10 @@
 import { Router } from 'express';
 import { HttpError } from '../lib/http-error.js';
-import { eventInputSchema, type EventInput } from '../schemas/event-schema.js';
+import {
+  eventCreateSchema,
+  eventInputSchema,
+  type EventInput,
+} from '../schemas/event-schema.js';
 import { getDevOrganizerId } from '../services/dev-user.js';
 import * as eventService from '../services/event-service.js';
 
@@ -12,8 +16,11 @@ function parseId(raw: string): number {
   return id;
 }
 
-function parseBody(body: unknown): EventInput {
-  const result = eventInputSchema.safeParse(body);
+function parseBody(
+  body: unknown,
+  schema: typeof eventInputSchema | typeof eventCreateSchema,
+): EventInput {
+  const result = schema.safeParse(body);
   if (!result.success) {
     // Report the first problem so the user sees one clear Vietnamese message.
     throw new HttpError(400, result.error.issues[0]?.message ?? 'Dữ liệu gửi lên không hợp lệ');
@@ -32,7 +39,8 @@ eventsRouter.get('/:id', async (req, res) => {
 });
 
 eventsRouter.post('/', async (req, res) => {
-  const input = parseBody(req.body);
+  // Start must be in the future on create only; editing an ongoing event stays allowed.
+  const input = parseBody(req.body, eventCreateSchema);
   // TODO(US-01): require role ORGANIZER (403) and use the logged-in user's id here.
   const organizerId = await getDevOrganizerId();
   res.status(201).json(await eventService.createEvent(input, organizerId));
@@ -40,7 +48,7 @@ eventsRouter.post('/', async (req, res) => {
 
 eventsRouter.put('/:id', async (req, res) => {
   const id = parseId(req.params.id);
-  const input = parseBody(req.body);
+  const input = parseBody(req.body, eventInputSchema);
   // TODO(US-01): pass the logged-in user so the service can enforce "creator only" (403).
   res.json(await eventService.updateEvent(id, input));
 });

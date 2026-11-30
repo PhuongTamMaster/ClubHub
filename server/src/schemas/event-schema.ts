@@ -64,4 +64,15 @@ export const eventInputSchema = z
     }
   });
 
+/** Create only: the event must start after the current time of the server machine. */
+export const eventCreateSchema = eventInputSchema.superRefine((data, ctx) => {
+  if (data.startAt <= new Date()) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['startAt'],
+      message: 'Thời gian bắt đầu phải sau thời điểm hiện tại',
+    });
+  }
+});
+
 export type EventInput = z.infer<typeof eventInputSchema>;
