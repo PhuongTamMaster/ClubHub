@@ -1,0 +1,19 @@
+node_modules/
+dist/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# SQLite database files
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Logs & OS / editor
+*.log
+.DS_Store
+.vscode/
+.idea/

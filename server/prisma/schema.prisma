@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// SQLite has no native enums; Prisma maps this to a checked string.
+enum Role {
+  MEMBER
+  ORGANIZER
+}
+
+model User {
+  id            Int            @id @default(autoincrement())
+  email         String         @unique
+  passwordHash  String
+  fullName      String
+  role          Role           @default(MEMBER)
+  createdAt     DateTime       @default(now())
+  events        Event[]
+  registrations Registration[]
+}
+
+// All DateTime values are stored in UTC.
+model Event {
+  id                   Int            @id @default(autoincrement())
+  title                String
+  clubName             String
+  description          String?
+  location             String
+  startAt              DateTime
+  endAt                DateTime
+  registrationDeadline DateTime
+  capacity             Int
+  organizerId          Int
+  organizer            User           @relation(fields: [organizerId], references: [id])
+  createdAt            DateTime       @default(now())
+  registrations        Registration[]
+
+  @@index([startAt])
+}
+
+model Registration {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  eventId   Int
+  attended  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  // Business rule: at most one registration per user per event.
+  @@unique([userId, eventId])
+}
