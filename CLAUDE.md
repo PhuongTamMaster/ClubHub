@@ -20,9 +20,12 @@ ClubHub – ứng dụng web cho CLB sinh viên Đại học FPT: ban tổ chứ
 Chạy từ thư mục gốc của repo.
 ```bash
 npm install                                  # cài mọi workspace
+cp .env.example server/.env                  # lần đầu: tạo file env cục bộ (không commit)
+cd server && npx prisma db seed              # tạo tài khoản ORGANIZER organizer@fpt.edu.vn
 npm run dev                                  # chạy client (5173) + server (3000)
 npm test                                     # unit + API test (thêm ở Buổi 4)
 npm run lint                                 # ESLint
+npm run typecheck                            # tsc --noEmit cho server và client
 cd server && npx prisma migrate dev --name <ten-thay-doi>   # áp dụng thay đổi schema
 ```
 Nếu một lệnh ở đây sai hoặc chưa tồn tại, báo cho tôi thay vì tự đoán lệnh khác.
