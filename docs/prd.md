@@ -45,6 +45,8 @@ Mức ưu tiên MoSCoW: **Must** / **Should** / **Could** / **Won't** (trong h�
 - **Given** tôi là ORGANIZER, **when** tôi tạo sự kiện với đủ: tên, tên CLB, thời gian bắt đầu, thời gian kết thúc, địa điểm, số chỗ (1–500), hạn đăng ký, **then** sự kiện được lưu và hiện trong danh sách sự kiện.
 - **Given** tên sự kiện để trống, **when** tôi bấm Lưu, **then** tôi thấy "Tên sự kiện là bắt buộc" và không có gì được lưu.
 - **Given** hạn đăng ký sau thời gian bắt đầu, hoặc thời gian kết thúc trước thời gian bắt đầu, **when** tôi bấm Lưu, **then** tôi thấy thông báo lỗi tương ứng và không có gì được lưu.
+- **Given** tôi tạo sự kiện mới có thời gian bắt đầu không sau thời điểm hiện tại (theo đồng hồ của máy chủ), **when** tôi bấm Lưu, **then** tôi thấy "Thời gian bắt đầu phải sau thời điểm hiện tại" và không có gì được lưu. Quy tắc này không áp dụng khi sửa sự kiện.
+- **Given** tôi bấm Lưu khi tạo hoặc sửa sự kiện, **when** server trả kết quả, **then** tôi thấy một popup báo lưu thành công hoặc lưu không thành công kèm lý do.
 - **Given** sự kiện đã có 30 người đăng ký, **when** tôi sửa số chỗ thành 20, **then** tôi thấy "Số chỗ không được nhỏ hơn số người đã đăng ký (30)".
 - **Given** tôi là MEMBER, hoặc ORGANIZER nhưng không phải người tạo sự kiện, **when** tôi gửi yêu cầu sửa hoặc xóa sự kiện đó, **then** server trả về 403 và sự kiện không thay đổi.
 
