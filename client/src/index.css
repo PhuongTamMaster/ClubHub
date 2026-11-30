@@ -4,5 +4,46 @@ body {
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: #1f2328;
   background: #f6f8fa;
+  line-height: 1.45;
 }
 .container { max-width: 960px; margin: 0 auto; padding: 16px; }
+.app-header h1 { margin: 0 0 8px; font-size: 1.5rem; color: #e4572e; }
+h2 { font-size: 1.25rem; margin: 0; }
+h3 { font-size: 1.1rem; margin: 2px 0 8px; }
+
+.page-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+
+.card { background: #fff; border: 1px solid #d0d7de; border-radius: 8px; padding: 16px; }
+
+button {
+  font: inherit; padding: 8px 14px; min-height: 40px; border-radius: 6px;
+  border: 1px solid #d0d7de; background: #fff; cursor: pointer;
+}
+button:disabled { opacity: 0.6; cursor: default; }
+button.primary { background: #e4572e; border-color: #e4572e; color: #fff; }
+button.danger { color: #cf222e; border-color: #cf222e; }
+
+.error, .notice { padding: 8px 12px; border-radius: 6px; margin: 0 0 12px; }
+.error { background: #ffebe9; color: #82071e; border: 1px solid #ff8182; }
+.notice { background: #dafbe1; color: #116329; border: 1px solid #4ac26b; }
+.empty, .hint { color: #59636e; }
+.hint { font-size: 0.875rem; margin: 0; }
+
+.event-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+@media (min-width: 720px) { .event-list { grid-template-columns: 1fr 1fr; } }
+.event-club { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: #59636e; }
+.event-list dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 0; }
+.event-list dt { color: #59636e; }
+.event-list dd { margin: 0; }
+.description { white-space: pre-wrap; margin: 8px 0 0; }
+.actions { display: flex; gap: 8px; margin-top: 12px; }
+
+.event-form { display: grid; gap: 12px; max-width: 640px; }
+.event-form label { display: grid; gap: 4px; font-weight: 500; }
+.event-form input, .event-form textarea {
+  font: inherit; padding: 8px 10px; border: 1px solid #d0d7de; border-radius: 6px; width: 100%;
+}
+.event-form input[aria-invalid='true'] { border-color: #cf222e; }
+.field-error { color: #cf222e; font-size: 0.875rem; font-weight: 400; }
+.event-form .row { display: grid; gap: 12px; }
+@media (min-width: 560px) { .event-form .row { grid-template-columns: 1fr 1fr; } }
