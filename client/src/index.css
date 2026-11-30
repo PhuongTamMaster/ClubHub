@@ -43,5 +43,7 @@ button.danger { color: #cf222e; border-color: #cf222e; }
 .event-form input, .event-form textarea {
   font: inherit; padding: 8px 10px; border: 1px solid #d0d7de; border-radius: 6px; width: 100%;
 }
+.event-form input[aria-invalid='true'] { border-color: #cf222e; }
+.field-error { color: #cf222e; font-size: 0.875rem; font-weight: 400; }
 .event-form .row { display: grid; gap: 12px; }
 @media (min-width: 560px) { .event-form .row { grid-template-columns: 1fr 1fr; } }
