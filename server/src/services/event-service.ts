@@ -1,9 +1,17 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma.js';
+import type { AuthUser } from '../lib/auth.js';
 import { HttpError } from '../lib/http-error.js';
 import type { EventInput } from '../schemas/event-schema.js';
 
 const NOT_FOUND = 'Không tìm thấy sự kiện';
+
+/** Only the ORGANIZER who created the event may edit or delete it (US-02). */
+function assertCanManage(actor: AuthUser, organizerId: number, action: 'sửa' | 'xóa'): void {
+  if (actor.role !== 'ORGANIZER' || actor.id !== organizerId) {
+    throw new HttpError(403, `Bạn không có quyền ${action} sự kiện này`);
+  }
+}
 
 const eventWithCount = {
   _count: { select: { registrations: true } },
@@ -66,7 +74,11 @@ export async function createEvent(input: EventInput, organizerId: number): Promi
   return toDto(event);
 }
 
-export async function updateEvent(id: number, input: EventInput): Promise<EventDto> {
+export async function updateEvent(
+  id: number,
+  input: EventInput,
+  actor: AuthUser,
+): Promise<EventDto> {
   // Count registrations and update in one serializable transaction so a registration
   // arriving concurrently cannot slip in between the capacity check and the write.
   const event = await prisma.$transaction(
@@ -74,8 +86,7 @@ export async function updateEvent(id: number, input: EventInput): Promise<EventD
       const current = await tx.event.findUnique({ where: { id }, include: eventWithCount });
       if (!current) throw new HttpError(404, NOT_FOUND);
 
-      // TODO(US-01): throw 403 unless the logged-in user is an ORGANIZER
-      // and current.organizerId === user.id (US-02 acceptance criterion).
+      assertCanManage(actor, current.organizerId, 'sửa');
 
       const registered = current._count.registrations;
       if (input.capacity < registered) {
@@ -88,14 +99,14 @@ export async function updateEvent(id: number, input: EventInput): Promise<EventD
   return toDto(event);
 }
 
-export async function deleteEvent(id: number): Promise<void> {
+export async function deleteEvent(id: number, actor: AuthUser): Promise<void> {
   const current = await prisma.event.findUnique({ where: { id }, select: { organizerId: true } });
   if (!current) throw new HttpError(404, NOT_FOUND);
 
-  // TODO(US-01): throw 403 unless the logged-in user is an ORGANIZER
-  // and current.organizerId === user.id (US-02 acceptance criterion).
+  assertCanManage(actor, current.organizerId, 'xóa');
 
   // Registrations are removed by onDelete: Cascade.
-  const { count } = await prisma.event.deleteMany({ where: { id } });
+  // Filtering on organizerId too keeps the ownership check and the delete in one statement.
+  const { count } = await prisma.event.deleteMany({ where: { id, organizerId: actor.id } });
   if (count === 0) throw new HttpError(404, NOT_FOUND);
 }
