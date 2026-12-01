@@ -7,7 +7,9 @@ body {
   line-height: 1.45;
 }
 .container { max-width: 960px; margin: 0 auto; padding: 16px; }
-.app-header h1 { margin: 0 0 8px; font-size: 1.5rem; color: #e4572e; }
+.app-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.user-box { display: flex; align-items: center; gap: 8px; }
+.app-header h1 { margin: 0; font-size: 1.5rem; color: #e4572e; }
 h2 { font-size: 1.25rem; margin: 0; }
 h3 { font-size: 1.1rem; margin: 2px 0 8px; }
 

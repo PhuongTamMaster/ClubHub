@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { CurrentUser } from '../api/auth';
 import {
   createEvent,
   deleteEvent,
@@ -12,9 +13,16 @@ import { formatVnDateTime } from '../lib/datetime';
 
 type Mode = { kind: 'list' } | { kind: 'create' } | { kind: 'edit'; event: ClubEvent };
 
-// TODO(US-01): only ORGANIZER users should see create/edit/delete controls,
-// and only on events they created. The server must enforce this too (403).
-export function EventsPage() {
+interface Props {
+  currentUser: CurrentUser;
+}
+
+// Only ORGANIZER users see the create button, and edit/delete only on events they created.
+// The server enforces the same rules (403); hiding buttons here is just for usability.
+export function EventsPage({ currentUser }: Props) {
+  const isOrganizer = currentUser.role === 'ORGANIZER';
+  const canManage = (event: ClubEvent) => isOrganizer && event.organizerId === currentUser.id;
+
   const [events, setEvents] = useState<ClubEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -99,15 +107,17 @@ export function EventsPage() {
     <section>
       <div className="page-header">
         <h2>Sự kiện</h2>
-        <button
-          className="primary"
-          onClick={() => {
-            setNotice(null);
-            setMode({ kind: 'create' });
-          }}
-        >
-          + Tạo sự kiện
-        </button>
+        {isOrganizer && (
+          <button
+            className="primary"
+            onClick={() => {
+              setNotice(null);
+              setMode({ kind: 'create' });
+            }}
+          >
+            + Tạo sự kiện
+          </button>
+        )}
       </div>
 
       {notice && (
@@ -146,19 +156,21 @@ export function EventsPage() {
                 </dd>
               </dl>
               {event.description && <p className="description">{event.description}</p>}
-              <div className="actions">
-                <button
-                  onClick={() => {
-                    setNotice(null);
-                    setMode({ kind: 'edit', event });
-                  }}
-                >
-                  Sửa
-                </button>
-                <button className="danger" onClick={() => void handleDelete(event)}>
-                  Xóa
-                </button>
-              </div>
+              {canManage(event) && (
+                <div className="actions">
+                  <button
+                    onClick={() => {
+                      setNotice(null);
+                      setMode({ kind: 'edit', event });
+                    }}
+                  >
+                    Sửa
+                  </button>
+                  <button className="danger" onClick={() => void handleDelete(event)}>
+                    Xóa
+                  </button>
+                </div>
+              )}
             </li>
           ))}
         </ul>
