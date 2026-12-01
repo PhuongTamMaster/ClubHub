@@ -143,7 +143,7 @@ export function EventsPage({ currentUser }: Props) {
         )}
       </div>
 
-      <div className="actions" role="group" aria-label="Lọc sự kiện">
+      <div className="actions view-filter" role="group" aria-label="Lọc sự kiện">
         {VIEWS.map((view) => (
           <button
             key={view.status}
