@@ -39,6 +39,7 @@ button.danger { color: #cf222e; border-color: #cf222e; }
 .event-list dd { margin: 0; }
 .description { white-space: pre-wrap; margin: 8px 0 0; }
 .actions { display: flex; gap: 8px; margin-top: 12px; }
+.view-filter { margin: 0 0 12px; }
 
 .event-form { display: grid; gap: 12px; max-width: 640px; }
 .event-form label { display: grid; gap: 4px; font-weight: 500; }

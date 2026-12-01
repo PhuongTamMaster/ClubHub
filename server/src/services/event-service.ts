@@ -2,7 +2,7 @@ import { Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma.js';
 import type { AuthUser } from '../lib/auth.js';
 import { HttpError } from '../lib/http-error.js';
-import type { EventInput } from '../schemas/event-schema.js';
+import type { EventInput, EventListStatus } from '../schemas/event-schema.js';
 
 const NOT_FOUND = 'Không tìm thấy sự kiện';
 
@@ -51,11 +51,19 @@ function toDto(event: EventRow): EventDto {
   };
 }
 
-/** All events, earliest start first. Filtering out ended events belongs to US-03. */
-export async function listEvents(): Promise<EventDto[]> {
+/**
+ * upcoming: events not ended yet (server clock), earliest start first (US-03).
+ * past: ended events, most recent start first, so organizers can look back.
+ */
+export async function listEvents(status: EventListStatus): Promise<EventDto[]> {
+  const now = new Date();
   const events = await prisma.event.findMany({
+    where: status === 'upcoming' ? { endAt: { gt: now } } : { endAt: { lte: now } },
     include: eventWithCount,
-    orderBy: [{ startAt: 'asc' }, { id: 'asc' }],
+    orderBy:
+      status === 'upcoming'
+        ? [{ startAt: 'asc' }, { id: 'asc' }]
+        : [{ startAt: 'desc' }, { id: 'desc' }],
   });
   return events.map(toDto);
 }

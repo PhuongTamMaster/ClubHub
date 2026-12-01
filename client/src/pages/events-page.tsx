@@ -7,11 +7,25 @@ import {
   updateEvent,
   type ClubEvent,
   type EventInput,
+  type EventListStatus,
 } from '../api/events';
 import { EventForm } from '../components/EventForm';
 import { formatVnDateTime } from '../lib/datetime';
 
 type Mode = { kind: 'list' } | { kind: 'create' } | { kind: 'edit'; event: ClubEvent };
+
+const VIEWS: { status: EventListStatus; label: string; empty: string }[] = [
+  { status: 'upcoming', label: 'Sắp diễn ra', empty: 'Chưa có sự kiện sắp diễn ra.' },
+  { status: 'past', label: 'Đã kết thúc', empty: 'Chưa có sự kiện nào đã kết thúc.' },
+];
+
+/** "48/50 · Còn 2 chỗ" for upcoming events, "50/50 · Hết chỗ" when full, "48/50" for past ones. */
+function seatsText(event: ClubEvent, status: EventListStatus): string {
+  const count = `${event.registrationCount}/${event.capacity}`;
+  if (status === 'past') return count;
+  const remaining = Math.max(0, event.capacity - event.registrationCount);
+  return `${count} · ${remaining > 0 ? `Còn ${remaining} chỗ` : 'Hết chỗ'}`;
+}
 
 interface Props {
   currentUser: CurrentUser;
@@ -28,14 +42,15 @@ export function EventsPage({ currentUser }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode>({ kind: 'list' });
+  const [status, setStatus] = useState<EventListStatus>('upcoming');
 
   const showLoadError = (err: unknown) =>
     setError(err instanceof Error ? err.message : 'Không tải được danh sách sự kiện');
 
-  // Initial load; ignores the result if the page unmounts first.
+  // Loads the list for the selected view; ignores the result if the view changes or the page unmounts first.
   useEffect(() => {
     let cancelled = false;
-    listEvents()
+    listEvents(status)
       .then((data) => {
         if (!cancelled) setEvents(data);
       })
@@ -48,11 +63,19 @@ export function EventsPage({ currentUser }: Props) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [status]);
+
+  function changeView(next: EventListStatus) {
+    if (next === status) return;
+    setLoading(true);
+    setNotice(null);
+    setError(null);
+    setStatus(next);
+  }
 
   async function reload() {
     try {
-      setEvents(await listEvents());
+      setEvents(await listEvents(status));
       setError(null);
     } catch (err) {
       showLoadError(err);
@@ -120,6 +143,19 @@ export function EventsPage({ currentUser }: Props) {
         )}
       </div>
 
+      <div className="actions view-filter" role="group" aria-label="Lọc sự kiện">
+        {VIEWS.map((view) => (
+          <button
+            key={view.status}
+            className={view.status === status ? 'primary' : undefined}
+            aria-pressed={view.status === status}
+            onClick={() => changeView(view.status)}
+          >
+            {view.label}
+          </button>
+        ))}
+      </div>
+
       {notice && (
         <p className="notice" role="status">
           {notice}
@@ -134,7 +170,7 @@ export function EventsPage({ currentUser }: Props) {
       {loading ? (
         <p>Đang tải…</p>
       ) : events.length === 0 ? (
-        <p className="empty">Chưa có sự kiện nào.</p>
+        <p className="empty">{VIEWS.find((view) => view.status === status)?.empty}</p>
       ) : (
         <ul className="event-list">
           {events.map((event) => (
@@ -151,9 +187,7 @@ export function EventsPage({ currentUser }: Props) {
                 <dt>Hạn đăng ký</dt>
                 <dd>{formatVnDateTime(event.registrationDeadline)}</dd>
                 <dt>Đăng ký</dt>
-                <dd>
-                  {event.registrationCount}/{event.capacity}
-                </dd>
+                <dd>{seatsText(event, status)}</dd>
               </dl>
               {event.description && <p className="description">{event.description}</p>}
               {canManage(event) && (
