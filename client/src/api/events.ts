@@ -59,7 +59,10 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return data as T;
 }
 
-export const listEvents = () => request<ClubEvent[]>('/events');
+export type EventListStatus = 'upcoming' | 'past';
+
+export const listEvents = (status: EventListStatus) =>
+  request<ClubEvent[]>(`/events?status=${status}`);
 
 export const getEvent = (id: number) => request<ClubEvent>(`/events/${id}`);
 

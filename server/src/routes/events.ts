@@ -4,6 +4,7 @@ import { HttpError } from '../lib/http-error.js';
 import {
   eventCreateSchema,
   eventInputSchema,
+  eventListQuerySchema,
   type EventInput,
 } from '../schemas/event-schema.js';
 import * as eventService from '../services/event-service.js';
@@ -31,8 +32,12 @@ function parseBody(
 // Every route below requires a logged-in user (401 otherwise).
 eventsRouter.use(requireAuth);
 
-eventsRouter.get('/', async (_req, res) => {
-  res.json(await eventService.listEvents());
+eventsRouter.get('/', async (req, res) => {
+  const query = eventListQuerySchema.safeParse(req.query);
+  if (!query.success) {
+    throw new HttpError(400, query.error.issues[0]?.message ?? 'Dữ liệu gửi lên không hợp lệ');
+  }
+  res.json(await eventService.listEvents(query.data.status));
 });
 
 eventsRouter.get('/:id', async (req, res) => {

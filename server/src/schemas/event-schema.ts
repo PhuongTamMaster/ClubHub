@@ -76,3 +76,12 @@ export const eventCreateSchema = eventInputSchema.superRefine((data, ctx) => {
 });
 
 export type EventInput = z.infer<typeof eventInputSchema>;
+
+/** Query for GET /api/events: upcoming (not ended yet, default) or past (already ended). */
+export const eventListQuerySchema = z.object({
+  status: z
+    .enum(['upcoming', 'past'], { error: 'Trạng thái sự kiện không hợp lệ' })
+    .default('upcoming'),
+});
+
+export type EventListStatus = z.infer<typeof eventListQuerySchema>['status'];
